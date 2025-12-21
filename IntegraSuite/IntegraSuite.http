@@ -1,0 +1,6 @@
+@IntegraSuite_HostAddress = http://localhost:5241
+
+GET {{IntegraSuite_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
