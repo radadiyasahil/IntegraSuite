@@ -1,4 +1,5 @@
 ﻿using IntegraSuite.Models;
+using IntegraSuite.Models.Subscription;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Driver;
 

@@ -1,4 +1,4 @@
-﻿namespace IntegraSuite.Models
+namespace IntegraSuite.Models
 {
     public class DefaultProperty
     {
@@ -12,3 +12,4 @@
         public DateTime deletedOn { get; set; }
     }
 }
+

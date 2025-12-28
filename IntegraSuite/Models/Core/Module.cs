@@ -1,7 +1,8 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using IntegraSuite.Models;
 
-namespace IntegraSuite.Models
+namespace IntegraSuite.Models.Core
 {
     /// <summary>
     /// Module model representing available modules in IntegraSuite
@@ -23,9 +24,6 @@ namespace IntegraSuite.Models
 
         // Display order for UI
         public int DisplayOrder { get; set; }
-
-        // Module availability
-        public bool IsActive { get; set; } = true;
     }
 }
 

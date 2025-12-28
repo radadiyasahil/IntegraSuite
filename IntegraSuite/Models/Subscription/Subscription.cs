@@ -1,8 +1,8 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using IntegraSuite.Models.Enums;
+using IntegraSuite.Models;
 
-namespace IntegraSuite.Models
+namespace IntegraSuite.Models.Subscription
 {
     /// <summary>
     /// Subscription model representing an enterprise subscription to IntegraSuite
@@ -12,10 +12,12 @@ namespace IntegraSuite.Models
         [BsonRepresentation(BsonType.ObjectId)]
         public string Id { get; set; }
 
-        // ========== Company/Organization Information ==========
-        // Reference to Company collection
+        // ========== Tenant Reference ==========
         [BsonRepresentation(BsonType.ObjectId)]
-        public string CompanyId { get; set; }
+        public string CompanyId { get; set; } // Reference to Company collection (each customer has their own subscription)
+        
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string UserId { get; set; } // Reference to User collection - user who owns/created this subscription (stored at register time)
 
         // ========== Plan Information ==========
         public SubscriptionPlan PlanType { get; set; }
@@ -23,7 +25,7 @@ namespace IntegraSuite.Models
         
         // Reference to plan configuration (optional, can be used to fetch plan details)
         [BsonRepresentation(BsonType.ObjectId)]
-        public string? PlanConfigurationId { get; set; }
+        public string? PlanConfigurationId { get; set; } // References SubscriptionPlanConfiguration (global template)
 
         // ========== Module Configuration ==========
         // Modules enabled under this subscription (storing Module IDs from Module collection)
@@ -71,50 +73,56 @@ namespace IntegraSuite.Models
         public SubscriptionStatus Status { get; set; } = SubscriptionStatus.Active;
 
         // ========== Payment Information ==========
-        public string? PaymentReference { get; set; }
-        public string? PaymentMethod { get; set; } // Credit Card, Bank Transfer, etc.
-        public string? PaymentProvider { get; set; } // Stripe, PayPal, Razorpay, etc.
-        public string? TransactionId { get; set; }
-        public string? InvoiceNumber { get; set; }
-        
-        // Payment status
-        public bool IsPaid { get; set; }
-        public DateTime? PaymentDate { get; set; }
-
-        // ========== Usage Tracking ==========
-        // Current usage counts (can be updated periodically)
-        public int CurrentUsersCount { get; set; } = 0;
-        public int CurrentDivisionsCount { get; set; } = 0;
-        public int CurrentTransactionsCount { get; set; } = 0; // Transactions this month/period
-        public long CurrentStorageUsedBytes { get; set; } = 0;
-        public DateTime? LastUsageUpdateDate { get; set; }
-
-        // ========== Contract Information ==========
-        public string? ContractNumber { get; set; }
-        public DateTime? ContractStartDate { get; set; }
-        public DateTime? ContractEndDate { get; set; }
-        public int ContractTermMonths { get; set; } // Contract term in months
-
-        // ========== Support & Service Level ==========
-        public bool HasPrioritySupport { get; set; }
-        public bool HasAPIAccess { get; set; }
-        public bool HasAdvancedReporting { get; set; }
-        public bool HasCustomIntegrations { get; set; }
+        public PaymentInformation PaymentInfo { get; set; } = new PaymentInformation();
 
         // ========== Notes & Additional Information ==========
         public string? Notes { get; set; }
         public string? SpecialTerms { get; set; } // Special terms and conditions
         public Dictionary<string, string> CustomFields { get; set; } = new Dictionary<string, string>();
 
-        // ========== Audit Fields (can be removed as DefaultProperty has similar) ==========
-        // These are already in DefaultProperty, but kept for backward compatibility if needed
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? UpdatedAt { get; set; }
-
         // ========== Notification Settings ==========
+        public NotificationSettings NotificationSettings { get; set; } = new NotificationSettings();
+    }
+
+    public class PaymentInformation
+    {
+        // Subscription taker/contact person information
+        public string? SubscriptionTakerName { get; set; }
+        public string? MobileNumber { get; set; }
+        public string? Email { get; set; }
+        public string? ContactAddress { get; set; }
+
+        // Payment details
+        public string? PaymentReference { get; set; }
+        public string? PaymentMethod { get; set; } // Credit Card, Bank Transfer, etc.
+        public string? PaymentProvider { get; set; } // Stripe, PayPal, Razorpay, etc.
+        public string? TransactionId { get; set; }
+        public string? InvoiceNumber { get; set; }
+
+        // Payment status
+        public bool IsPaid { get; set; }
+        public DateTime? PaymentDate { get; set; }
+    }
+
+    public class NotificationSettings
+    {
         public bool NotifyBeforeExpiry { get; set; } = true;
         public int ExpiryNotificationDays { get; set; } = 7; // Notify 7 days before expiry
         public bool NotifyOnPaymentFailure { get; set; } = true;
         public bool NotifyOnUsageLimitReached { get; set; } = true;
+    }
+
+    public class PricingInformation
+    {
+        // Current subscription pricing
+        public decimal MonthlyPrice { get; set; } // Current monthly subscription price
+        public decimal AnnualPrice { get; set; } // Calculated annual price (for reference)
+
+        // One-time setup fees or add-ons
+        public decimal SetupFee { get; set; }
+        public decimal AdditionalFees { get; set; } // Any additional fees
+        public decimal DiscountAmount { get; set; } // Discount applied
+        public decimal DiscountPercentage { get; set; } // Discount percentage
+        public decimal TotalAmount { get; set; } // Total amount paid/charged
     }
 }

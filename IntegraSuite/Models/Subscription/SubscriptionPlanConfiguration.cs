@@ -1,8 +1,8 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using IntegraSuite.Models.Enums;
+using IntegraSuite.Models;
 
-namespace IntegraSuite.Models
+namespace IntegraSuite.Models.Subscription
 {
     /// <summary>
     /// Configuration for subscription plans - stores pricing and feature limits
@@ -20,14 +20,10 @@ namespace IntegraSuite.Models
 
         // Pricing configuration
         public decimal BasePrice { get; set; } // Base monthly price
-        public string Currency { get; set; } = "USD"; // ISO currency code (USD, EUR, INR, etc.)
 
         // Feature limits
         public int MaxDivisions { get; set; }
         public int MaxUsers { get; set; }
-        public int? MaxStorageGB { get; set; } // Storage limit in GB
-        public int? MaxTransactionsPerMonth { get; set; } // Transaction limit
-        public long? MaxDataStorage { get; set; } // Maximum data storage in bytes
 
         // Module pricing (if modules are charged separately) - Module ID -> Price mapping
         public Dictionary<string, decimal> ModulePricing { get; set; } = new Dictionary<string, decimal>();
@@ -39,21 +35,14 @@ namespace IntegraSuite.Models
         // Optional: Store module codes for quick lookup
         public List<string> IncludedModuleCodes { get; set; } = new List<string>();
 
-        // Billing cycle discounts (discount percentage)
+        // Billing cycle discounts (discount percentage)  // monthly, quarterly, anually
         public Dictionary<BillingCycle, decimal> BillingCycleDiscounts { get; set; } = new Dictionary<BillingCycle, decimal>();
-
-        // Additional features
-        public bool HasAdvancedReporting { get; set; }
-        public bool HasAPIAccess { get; set; }
-        public bool HasPrioritySupport { get; set; }
-        public bool HasCustomIntegrations { get; set; }
 
         // Plan validity
         public DateTime EffectiveFrom { get; set; }
         public DateTime? EffectiveTo { get; set; } // Null means currently active
 
         // Metadata
-        public bool IsActive { get; set; } // Whether this plan configuration is currently active
         public int DisplayOrder { get; set; } // For UI display ordering
     }
 }
