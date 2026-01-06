@@ -10,7 +10,7 @@ namespace IntegraSuite.Models.Master
     public class Supplier : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         public string SupplierName { get; set; }
         public string? SupplierCode { get; set; }
@@ -18,7 +18,7 @@ namespace IntegraSuite.Models.Master
         public string? PhoneNumber { get; set; }
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string CompanyId { get; set; } // Reference to Company collection
+        public string? CompanyId { get; set; } // Reference to Company collection
 
         public int PeriodId { get; set; } // Reference to Period collection
     }

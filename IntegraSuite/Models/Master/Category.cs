@@ -10,13 +10,13 @@ namespace IntegraSuite.Models.Master
     public class Category : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         public string CategoryName { get; set; }
       
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string CompanyId { get; set; } // Reference to Company collection
+        public string? CompanyId { get; set; } // Reference to Company collection
 
         public int PeriodId { get; set; } // Reference to Period collection
     }

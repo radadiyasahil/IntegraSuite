@@ -10,7 +10,7 @@ namespace IntegraSuite.Models.Core
     public class User : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         // ========== Basic Information ==========
         public string FirstName { get; set; }

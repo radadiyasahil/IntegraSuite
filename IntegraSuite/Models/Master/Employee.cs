@@ -10,7 +10,7 @@ namespace IntegraSuite.Models.Master
     public class Employee : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         public string FirstName { get; set; }
         public string LastName { get; set; }
@@ -24,7 +24,7 @@ namespace IntegraSuite.Models.Master
         public Designation? Designation { get; set; } // Employee designation
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string CompanyId { get; set; } // Reference to Company collection
+        public string? CompanyId { get; set; } // Reference to Company collection
 
         public int PeriodId { get; set; } // Reference to Period collection
     }

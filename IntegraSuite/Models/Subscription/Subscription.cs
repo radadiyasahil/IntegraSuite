@@ -10,7 +10,7 @@ namespace IntegraSuite.Models.Subscription
     public class Subscription : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         // ========== Tenant Reference ==========
         [BsonRepresentation(BsonType.ObjectId)]

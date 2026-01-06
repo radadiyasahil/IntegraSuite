@@ -1,4 +1,5 @@
 ﻿using MongoDB.Driver;
+using Microsoft.Extensions.Configuration;
 using IntegraSuite.Models.Core;
 using IntegraSuite.Models.Master;
 using IntegraSuite.Models.Procurement;
@@ -18,10 +19,14 @@ namespace IntegraSuite.Models
 {
     public class IntegraSuiteDbContext
     {
-        public IntegraSuiteDbContext()
+        public IntegraSuiteDbContext(IConfiguration configuration)
         {
-            var client = new MongoClient("mongodb://localhost:27017");
-            var db = client.GetDatabase("IntegraSuite");
+            // Read MongoDB connection string from configuration
+            var connectionString = configuration["MongoDB:ConnectionString"] ?? "mongodb://localhost:27017";
+            var databaseName = configuration["MongoDB:DatabaseName"] ?? "IntegraSuite";
+            
+            var client = new MongoClient(connectionString);
+            var db = client.GetDatabase(databaseName);
 
             // Global collections (created by software owner, same for all tenants)
             Module = db.GetCollection<Module>("Module");

@@ -10,7 +10,7 @@ namespace IntegraSuite.Models.Core
     public class Company : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         // ========== Basic Information ==========
         public string CompanyName { get; set; }

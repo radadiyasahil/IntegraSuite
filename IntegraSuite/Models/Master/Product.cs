@@ -10,7 +10,7 @@ namespace IntegraSuite.Models.Master
     public class Product : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         public string ProductName { get; set; }
         public string? ProductCode { get; set; }
@@ -26,7 +26,7 @@ namespace IntegraSuite.Models.Master
         public string? BrandId { get; set; } // Reference to Brand collection
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string CompanyId { get; set; } // Reference to Company collection
+        public string? CompanyId { get; set; } // Reference to Company collection
 
         public int PeriodId { get; set; } // Reference to Period collection
     }

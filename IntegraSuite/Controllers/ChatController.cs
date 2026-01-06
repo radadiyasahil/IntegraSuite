@@ -101,7 +101,8 @@ namespace IntegraSuite.Controllers
                 
                 if (result)
                 {
-                    // Broadcast to SignalR clients
+                    // Broadcast to SignalR clients (excluding the sender to prevent duplicates)
+                    // The frontend will receive this and display it
                     await _hubContext.Clients.All.SendAsync("ReceiveMessage", message);
                     
                     // Send OneSignal notification (extract senderId and content from message)

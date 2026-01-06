@@ -20,7 +20,7 @@ namespace IntegraSuite.Services
             _expirationMinutes = int.Parse(configuration["Jwt:ExpirationMinutes"] ?? "60");
         }
 
-        public string GenerateToken(string userId, string email, List<string>? roles = null)
+        public string GenerateToken(string userId, string email, List<string>? roles = null, string? companyId = null)
         {
             var claims = new List<Claim>
             {
@@ -35,6 +35,12 @@ namespace IntegraSuite.Services
                 {
                     claims.Add(new Claim(ClaimTypes.Role, role));
                 }
+            }
+
+            // Add CompanyId to claims if provided
+            if (!string.IsNullOrEmpty(companyId))
+            {
+                claims.Add(new Claim("CompanyId", companyId));
             }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));

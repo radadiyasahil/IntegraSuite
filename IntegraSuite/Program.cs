@@ -5,14 +5,48 @@ using IntegraSuite.Hubs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        // Configure JSON serialization to handle null values properly
+        options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+    });
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "IntegraSuite API", Version = "v1" });
+    
+    // Add JWT Authentication to Swagger
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "JWT Authorization header using the Bearer scheme. Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\nExample: \"Bearer 12345abcdef\"",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
+    });
+    
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 // Add SignalR
 builder.Services.AddSignalR();
@@ -65,11 +99,36 @@ builder.Services.AddAuthentication(options =>
     {
         OnMessageReceived = context =>
         {
-            var accessToken = context.Request.Query["access_token"];
             var path = context.HttpContext.Request.Path;
-            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/chatHub"))
+            if (path.StartsWithSegments("/chatHub"))
             {
-                context.Token = accessToken;
+                // Try to get token from query string (for negotiate and WebSocket)
+                var accessToken = context.Request.Query["access_token"];
+                
+                // If not in query, try Authorization header
+                if (string.IsNullOrEmpty(accessToken))
+                {
+                    var authHeader = context.Request.Headers["Authorization"].ToString();
+                    if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer "))
+                    {
+                        accessToken = authHeader.Substring("Bearer ".Length).Trim();
+                    }
+                }
+                
+                if (!string.IsNullOrEmpty(accessToken))
+                {
+                    context.Token = accessToken;
+                }
+            }
+            return Task.CompletedTask;
+        },
+        OnChallenge = context =>
+        {
+            // Log challenge for debugging
+            var path = context.Request.Path;
+            if (path.StartsWithSegments("/chatHub"))
+            {
+                Console.WriteLine($"SignalR authentication challenge for path: {path}");
             }
             return Task.CompletedTask;
         }
@@ -82,6 +141,11 @@ builder.Services.AddAuthorization();
 builder.Services.AddHttpClient<ChatApiClient>();
 
 // Register Services
+builder.Services.AddSingleton<IntegraSuite.Models.IntegraSuiteDbContext>(provider =>
+{
+    var configuration = provider.GetRequiredService<IConfiguration>();
+    return new IntegraSuite.Models.IntegraSuiteDbContext(configuration);
+});
 builder.Services.AddSingleton<OneSignalService>();
 builder.Services.AddSingleton<GoogleDriveService>();
 builder.Services.AddScoped<JwtService>();
@@ -105,11 +169,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Use CORS
+app.UseRouting();
+
+// Use CORS - Must be after UseRouting and before UseAuthentication
 app.UseCors("AllowAll");
 app.UseCors("IntegraSuite");
-
-app.UseRouting();
 
 // Authentication & Authorization
 app.UseAuthentication();
@@ -118,7 +182,7 @@ app.UseAuthorization();
 // Map Controllers
 app.MapControllers();
 
-// Map SignalR Hub
+// Map SignalR Hub - Must be after UseAuthentication and UseAuthorization
 app.MapHub<ChatHub>("/chatHub");
 
 app.Run();

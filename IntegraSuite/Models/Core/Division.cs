@@ -11,7 +11,7 @@ namespace IntegraSuite.Models.Core
     public class Division : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         // ========== Basic Information ==========
         public string DivisionName { get; set; }

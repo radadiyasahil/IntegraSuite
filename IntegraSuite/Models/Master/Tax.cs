@@ -10,7 +10,7 @@ namespace IntegraSuite.Models.Master
     public class Tax : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         public string TaxName { get; set; } // e.g., "GST 5%", "GST 12%", "GST 18%"
         public string? TaxCode { get; set; }
@@ -18,7 +18,7 @@ namespace IntegraSuite.Models.Master
         public string? Description { get; set; }
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string CompanyId { get; set; } // Reference to Company collection
+        public string? CompanyId { get; set; } // Reference to Company collection
 
         public int PeriodId { get; set; } // Reference to Period collection
     }

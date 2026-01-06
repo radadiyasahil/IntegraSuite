@@ -10,8 +10,7 @@ namespace IntegraSuite.Models.CRM
     public class Ticket : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; } = null!;
-
+        public string? Id { get; set; } 
         public string TicketNumber { get; set; } = null!; // TKT-2024-001
         public string Subject { get; set; } = null!;
         public string Description { get; set; } = null!;

@@ -10,7 +10,7 @@ namespace IntegraSuite.Models.CRM
     public class Lead : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; } = null!;
+        public string? Id { get; set; }
 
         public string LeadName { get; set; } = null!;
         public string? Email { get; set; }

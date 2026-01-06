@@ -10,7 +10,7 @@ namespace IntegraSuite.Models.CRM
     public class CRMActivity : DefaultProperty
     {
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; } = null!;
+        public string? Id { get; set; }
 
         public CRMActivityType ActivityType { get; set; }
         public string Subject { get; set; } = null!;
